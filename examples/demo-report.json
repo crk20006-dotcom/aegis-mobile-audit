@@ -1,0 +1,72 @@
+{
+  "kind": "release-diff",
+  "package": "org.example.notes",
+  "added_permissions": [
+    "android.permission.RECORD_AUDIO"
+  ],
+  "removed_permissions": [],
+  "added_permission_declarations": [
+    {
+      "name": "android.permission.RECORD_AUDIO",
+      "scope": "all",
+      "max_sdk": null,
+      "flags": null
+    }
+  ],
+  "removed_permission_declarations": [],
+  "component_changes": [
+    {
+      "component": "service:org.example.notes.SyncService",
+      "before": {
+        "exported": "false",
+        "enabled": "unspecified",
+        "permission": null,
+        "readPermission": null,
+        "writePermission": null,
+        "intent_filter_count": 0,
+        "intent_filters_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "provider_rules_sha256": null
+      },
+      "after": {
+        "exported": "true",
+        "enabled": "unspecified",
+        "permission": null,
+        "readPermission": null,
+        "writePermission": null,
+        "intent_filter_count": 0,
+        "intent_filters_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "provider_rules_sha256": null
+      }
+    }
+  ],
+  "removed_components": [],
+  "application_flag_changes": {
+    "debuggable": {
+      "before": "false",
+      "after": "true"
+    }
+  },
+  "sdk_before": {
+    "minSdkVersion": "26",
+    "targetSdkVersion": "35"
+  },
+  "sdk_after": {
+    "minSdkVersion": "26",
+    "targetSdkVersion": "35"
+  },
+  "findings": [
+    {
+      "code": "NEW_SENSITIVE_PERMISSION",
+      "detail": "New permission declaration: android.permission.RECORD_AUDIO. Review necessity and user impact."
+    },
+    {
+      "code": "COMPONENT_NEWLY_EXPORTED",
+      "detail": "Component is now explicitly exported: service:org.example.notes.SyncService."
+    },
+    {
+      "code": "APPLICATION_FLAG_CHANGED",
+      "detail": "debuggable changed from false to true; inspect effective behavior."
+    }
+  ],
+  "limitations": "Declaration comparison only; not a complete semantic or exploitability analysis. Intent-filter and provider path declarations are fingerprinted, not semantically evaluated. Resource resolution, code changes, runtime grants and Android defaults are not modeled. Compare merged release manifests."
+}
