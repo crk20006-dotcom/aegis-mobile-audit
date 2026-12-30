@@ -4,7 +4,20 @@
 
 AEGIS Mobile Audit is a small, local-first, open-source Python toolkit for reviewing Android releases and mobile app artifacts. It gives developers explainable, machine-readable findings without requiring a cloud service, uploading files, or executing an APK.
 
-Current version: **0.3.0** (early development). MIT licensed. Python 3.10+; no third-party runtime dependencies.
+Current version: **0.4.0** (early development). MIT licensed. Python 3.10+; no third-party runtime dependencies.
+
+## Share a checklist while keeping evidence local
+
+[See the review checklist](examples/review.md) · [Read the source report](examples/demo-report.json) · [Review workflow](docs/REVIEW_REPORTS.md)
+
+Run these commands from the repository root to try the built-in example.
+
+```sh
+python review.py examples/demo-report.json
+python review.py examples/demo-report.json --private-html -o review.private.html
+```
+
+The first command groups three findings into Markdown tasks without copying internal names. The second creates a printable offline checklist with private details. Inspect summaries before sharing, since categories and counts can still be sensitive.
 
 ## What makes it useful
 
@@ -17,7 +30,7 @@ The main workflow is **release regression review**: compare the decoded merged m
 | `apk` | SHA-256 and ZIP archive metadata, duplicate entries, suspicious paths and declared expansion |
 | `url` | Offline URL syntax indicators, such as HTTP, userinfo, internationalized or numeric hostnames, IP addresses and unusual ports |
 
-Every command returns JSON with findings and scope limitations. Nothing is uploaded or visited. The toolkit is not a malware scanner, reputation service, or mobile firewall.
+Every audit command returns JSON with findings and scope limitations. Nothing is uploaded or visited. The toolkit is not a malware scanner, reputation service, or mobile firewall.
 
 ## See a release regression in seconds
 

@@ -4,3 +4,8 @@ __pycache__/
 .env
 *.apk
 *.aab
+
+# Local review output
+*.private.json
+*.private.html
+/review.md

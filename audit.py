@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 MAX_XML = 2 * 1024 * 1024
 MAX_APK = 512 * 1024 * 1024
@@ -46,7 +46,11 @@ def inspect_url(value: str) -> dict:
         raise ValueError("URL must be nonempty, at most 8192 characters and contain no whitespace or control characters.")
     if "\\" in value:
         raise ValueError("Backslashes are not accepted in URLs.")
-    parsed = urlsplit(value)
+    try:
+        parsed = urlsplit(value)
+    except ValueError:
+        # urllib errors can echo the entire authority, including credentials.
+        raise ValueError("Invalid URL authority.") from None
     if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
         raise ValueError("Provide an absolute HTTP or HTTPS URL.")
     try:
@@ -75,8 +79,8 @@ def inspect_url(value: str) -> dict:
             notes.append(finding("MANY_LABELS", "Hostname has many labels; verify the actual destination."))
     else:
         notes.append(finding("IP_LITERAL", "The host is an IP address rather than a domain name."))
-    if port is not None and port not in (80, 443):
-        notes.append(finding("NONSTANDARD_PORT", "The URL uses a nonstandard HTTP(S) port."))
+    if port is not None and port != (443 if parsed.scheme == "https" else 80):
+        notes.append(finding("NONSTANDARD_PORT", "The explicit port differs from the default for this scheme."))
     return {"kind": "url", "host": host, "scheme": parsed.scheme.lower(), "findings": notes,
             "limitations": "Syntax-only indicators; no network request, reputation check, redirects or malware detection. No flags does not mean safe."}
 

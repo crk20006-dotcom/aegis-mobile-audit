@@ -1,5 +1,9 @@
 # Roadmap
 
+## 0.4.0 — implemented
+
+- Render private evidence and minimal review checklists from all four JSON report kinds.
+
 ## 0.3.0 — implemented
 - Review changes in URI grants, alias destinations and network policy references.
 - Exercise CLI exit codes and both documented examples in the test suite.

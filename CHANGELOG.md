@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-30
+
+- Added review.py with a minimal Markdown checklist and printable local HTML.
+- Removed raw authority text from URL parser errors and made port checks scheme-specific.
+
 ## 0.3.0 — 2026-12-30
 
 - Compare provider grants and path rules even when providers remain private.
