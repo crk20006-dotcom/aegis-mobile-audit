@@ -4,7 +4,7 @@
 
 AEGIS Mobile Audit is a small, local-first, open-source Python toolkit for reviewing Android releases and mobile app artifacts. It gives developers explainable, machine-readable findings without requiring a cloud service, uploading files, or executing an APK.
 
-Current version: **0.2.0** (early development). MIT licensed. Python 3.10+; no third-party runtime dependencies.
+Current version: **0.3.0** (early development). MIT licensed. Python 3.10+; no third-party runtime dependencies.
 
 ## What makes it useful
 
@@ -45,6 +45,18 @@ python audit.py --fail-on-findings release-diff examples/baseline.xml examples/c
 ```
 
 The demo deliberately returns status 1. Exit codes: 0 = analysis completed, 1 = warning indicators found with the optional gate, 2 = invalid input or read/parse error. A warning is not a verified vulnerability. No warning is not proof of safety.
+
+## Can a private provider share more files after an update?
+
+Both sample builds keep the notes provider private. Only one attribute changes. Run this offline from the repository root.
+
+```sh
+python audit.py release-diff examples/sharing-before.xml examples/sharing-after.xml
+```
+
+Expect one finding, `PROVIDER_URI_GRANTS_CHANGED`. The candidate enables temporary URI grants. Check which URIs the app actually shares and who can receive them. The manifest alone cannot tell you whether sharing occurred.
+
+[Review the 0.3 rules and their limits](docs/RELEASE_REVIEW.md#policy-changes-in-03). The regression suite checks both examples and the command-line exit codes.
 
 ## Analyze your own Android releases
 

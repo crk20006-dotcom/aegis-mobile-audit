@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 MAX_XML = 2 * 1024 * 1024
 MAX_APK = 512 * 1024 * 1024
@@ -133,7 +133,7 @@ def inspect_manifest(path: Path) -> dict:
             "limitations": "Only explicit declarations in decoded XML are inspected. No merged manifest, target SDK defaults, runtime grants, network configuration, or code analysis."}
 
 COMPONENT_TYPES = frozenset(("activity", "activity-alias", "service", "receiver", "provider"))
-APP_FLAGS = ("debuggable", "usesCleartextTraffic", "allowBackup")
+APP_FLAGS = ("debuggable", "usesCleartextTraffic", "allowBackup", "networkSecurityConfig")
 
 def qualify_component(package: str, name: str) -> str:
     """Normalize relative Android class names for stable build comparisons."""
@@ -187,7 +187,8 @@ def manifest_snapshot(path: Path) -> dict:
         if key in components:
             raise ValueError("Duplicate component declaration: " + key)
         explicit_permission = node.get(ANDROID + "permission")
-        inherited_permission = app.get(ANDROID + "permission")
+        # Preserve the alias's own declaration separately from app defaults.
+        inherited_permission = None if node.tag == "activity-alias" else app.get(ANDROID + "permission")
         general_permission = explicit_permission if explicit_permission is not None else inherited_permission
         components[key] = {
             "exported": node.get(ANDROID + "exported", "unspecified"),
@@ -200,6 +201,14 @@ def manifest_snapshot(path: Path) -> dict:
             "provider_rules_sha256": declaration_digest(node.findall("path-permission") + node.findall("grant-uri-permission"))
                 if node.tag == "provider" else None,
         }
+        if node.tag == "provider":
+            components[key]["grantUriPermissions"] = node.get(ANDROID + "grantUriPermissions", "false")
+            components[key]["uri_grant_count"] = len(node.findall("grant-uri-permission"))
+        elif node.tag == "activity-alias":
+            target = node.get(ANDROID + "targetActivity")
+            if not target or "{" in target or "}" in target or target.startswith("@"):
+                raise ValueError("An activity alias requires a resolved android:targetActivity.")
+            components[key]["targetActivity"] = qualify_component(package, target)
     sdk = root.find("uses-sdk")
     return {
         "package": package,
@@ -245,6 +254,19 @@ def compare_manifests(previous: Path, candidate: Path) -> dict:
         prev = before_components.get(key)
         if prev != cur:
             changed_components.append({"component": key, "before": prev, "after": cur})
+        # URI grants can cross app boundaries even for non-exported providers.
+        if "grantUriPermissions" in cur:
+            if prev is None:
+                if cur["grantUriPermissions"] != "false" or cur["uri_grant_count"]:
+                    notes.append(finding("NEW_PROVIDER_URI_GRANTS",
+                                         f"{key}: check which files the new provider can share temporarily."))
+            else:
+                if cur["grantUriPermissions"] != prev["grantUriPermissions"]:
+                    notes.append(finding("PROVIDER_URI_GRANTS_CHANGED",
+                                         f"{key}: review the scope of temporary URI grants."))
+                if cur["provider_rules_sha256"] != prev["provider_rules_sha256"]:
+                    notes.append(finding("PROVIDER_PATH_RULES_CHANGED",
+                                         f"Provider path permission or URI grant declarations changed for {key}."))
         if prev is None:
             if cur["exported"] == "true":
                 notes.append(finding("NEW_EXPORTED_COMPONENT", f"New explicitly exported component: {key}. Review caller authorization."))
@@ -256,6 +278,9 @@ def compare_manifests(previous: Path, candidate: Path) -> dict:
         elif prev["exported"] != cur["exported"] and cur["exported"] not in ("true", "false"):
             notes.append(finding("COMPONENT_VISIBILITY_UNRESOLVED", f"Component visibility changed to an unresolved value: {key}."))
         if cur["exported"] != "false":
+            if cur.get("targetActivity") != prev.get("targetActivity"):
+                notes.append(finding("ALIAS_TARGET_CHANGED",
+                                     f"{key}: confirm callers should reach the new target activity."))
             for guard in ("permission", "readPermission", "writePermission"):
                 if prev[guard] != cur[guard]:
                     notes.append(finding("COMPONENT_GUARD_CHANGED", f"{key}: {guard} changed; review whether caller restrictions are weaker."))
@@ -265,14 +290,16 @@ def compare_manifests(previous: Path, candidate: Path) -> dict:
                 notes.append(finding("INTENT_FILTER_COUNT_CHANGED", f"Intent-filter count changed for {key}; inspect the full declarations."))
             elif cur["intent_filters_sha256"] != prev["intent_filters_sha256"]:
                 notes.append(finding("INTENT_FILTER_CONTENT_CHANGED", f"Intent-filter declarations changed for {key}; review exposed actions and data."))
-            if cur["provider_rules_sha256"] != prev["provider_rules_sha256"]:
-                notes.append(finding("PROVIDER_PATH_RULES_CHANGED", f"Provider path permission or URI grant declarations changed for {key}."))
+
     flags = {}
     for key in APP_FLAGS:
         prev, cur = old["application_flags"][key], new["application_flags"][key]
         if prev != cur:
             flags[key] = {"before": prev, "after": cur}
-            if cur != "false":
+            if key == "networkSecurityConfig":
+                notes.append(finding("NETWORK_CONFIG_CHANGED",
+                                     "Network policy reference changed. Inspect the XML in both builds."))
+            elif cur != "false":
                 notes.append(finding("APPLICATION_FLAG_CHANGED", f"{key} changed from {prev} to {cur}; inspect effective behavior."))
     sdk_changed = old["sdk"] != new["sdk"]
     if sdk_changed:

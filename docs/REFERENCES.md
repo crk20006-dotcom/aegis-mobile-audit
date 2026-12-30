@@ -4,6 +4,8 @@ Checked December 30, 2026. The toolkit's implementation is original and intentio
 
 | Source | How it informed the toolkit | Not implemented |
 |---|---|---|
+| [Android provider](https://developer.android.com/guide/topics/manifest/provider-element) | Review temporary URI grants independently of exported status. | Runtime sharing and recipient analysis. |
+| [Android activity alias](https://developer.android.com/guide/topics/manifest/activity-alias-element) | Compare the declared alias permission and target. | Target existence or authorization in code. |
 | [Android: exported component risks](https://developer.android.com/privacy-and-security/risks/android-exported) | Compare changes in explicitly declared component visibility and access guards. | Full Android defaults and runtime authorization testing. |
 | [Android: application manifest attributes](https://developer.android.com/guide/topics/manifest/application-element) | Review changes in declared debugging, backup and cleartext settings. | Effective network and backup policy or platform-dependent behavior. |
 | [Android: manifest merging](https://developer.android.com/build/manage-manifests) | Use final merged manifests when reviewing two build variants/releases. | Manifest merger itself. |

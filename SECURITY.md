@@ -1,6 +1,6 @@
 # Security policy
 
-Version 0.2.x is experimental. There is no guarantee of comprehensive detection or risk-free processing of hostile files.
+Version 0.3.x is experimental. There is no guarantee of comprehensive detection or risk-free processing of hostile files.
 
 If you find a vulnerability in the toolkit, use GitHub private vulnerability reporting if the repository owner has enabled it. Otherwise, open a minimal advisory-request issue without revealing exploitation details or sensitive files, and ask the maintainer to arrange a private disclosure channel.
 

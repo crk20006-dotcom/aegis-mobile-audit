@@ -1,5 +1,9 @@
 # Roadmap
 
+## 0.3.0 — implemented
+- Review changes in URI grants, alias destinations and network policy references.
+- Exercise CLI exit codes and both documented examples in the test suite.
+
 ## 0.2.0 — implemented
 - Four local JSON commands and release regression workflow.
 - Synthetic release examples, 49 locally passing tests, and cross-platform CI configuration.
